@@ -451,8 +451,9 @@
 
   const CAPAS_LOCAIS = {
     "Gilberto Gomes":       "assets/capa/gilberto_gomes.jpg",
-    "Projeto Taureando":       "assets/projeto_taureando.jpeg",
-    "Sidnei Lima":        "assets/sidnei_lima.jpg",
+    "Projeto Taureando":       "assets/capa/projeto_taureando.jpeg",
+    "Sidnei Lima":        "assets/capa/sidnei_lima.jpg",
+    "Marco Aurelio":      "assets/capa/marco_aurelio.jpg"
   };
 
   const audio     = document.getElementById("player");
@@ -523,8 +524,8 @@
   function setCapa(url) {
     return new Promise(resolve => {
       const img = new Image();
-      img.onload  = () => { aplicarCapa(url); };
-      img.onerror = () => { aplicarCapa(CAPA_PADRAO); };
+      img.onload  = () => { aplicarCapa(url); resolve(true); };
+      img.onerror = () => resolve(false);
       img.src = url;
     })
   }
@@ -575,6 +576,9 @@
 
     const capaLocal = CAPAS_LOCAIS[artista] || CAPAS_LOCAIS[artistaPrincipal(artista)];
 
+    if (capaLocal && await setCapa(capaLocal))
+      return;
+
     // 1) Capa já resolvida pelo servidor via Last.fm (chave API)
     if (capaUrlServidor && await setCapa(capaUrlServidor)) 
       return;
@@ -585,9 +589,6 @@
 
     // 3) MusicBrainz
     if (await buscarMusicBrainz(artista, titulo)) 
-      return;
-
-    if (capaLocal && await setCapa(capaLocal))
       return;
 
     aplicarCapa(CAPA_PADRAO);

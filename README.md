@@ -28,7 +28,7 @@ O Player da Rádio é um projeto em evolução, utilizado pela Rádio Estância 
 
 ## Acesso
 
-- **Rádio:** Estância da Nostalgia [Acessar a Rádio](https://radioestanciadanostalgia.com/)
+- **Rádio:** [Estância da Nostalgia](https://radioestanciadanostalgia.com/)
 - **Aplicação:** [Acessar o Player](https://player-radio-adapted.vercel.app/)
 ---
 

@@ -16,7 +16,7 @@ O projeto está em utilização pela rádio e segue em desenvolvimento contínuo
 ## Tecnologias utilizadas
 
 - JavaScript
-- APIs REST
+- APIs HTTP
 - Last.fm API
 - iTunes API
 - MusicBrainz API

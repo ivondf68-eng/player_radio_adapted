@@ -639,9 +639,10 @@
           statusEl.textContent = "❌ Erro ao conectar";
         });
     } else {
+      playing = false;                 // primeiro desliga o estado
       audio.pause();
-      audio.src            = "";
-      playing              = false;
+      audio.removeAttribute("src");
+      audio.load();
       disco.classList.remove("tocando");
       playPause.className  = "fa-solid fa-play play";
       statusEl.textContent = "⏸ Parado";
@@ -664,15 +665,51 @@
       : "fa-solid fa-volume-high";
   });
 
-  audio.addEventListener("error", () => {
-    if (playing) {
-      statusEl.textContent = "🔄 Reconectando...";
-      setTimeout(() => {
-        audio.src = STREAM_URL + Date.now();
-        audio.play().catch(() => {});
-      }, 3000);
-    }
+  // RECONEXÃO AUTOMÁTICA
+  let reconectando = false;
+  let ultimoTempo  = 0;
+  let ultimoAvanco = Date.now();
+
+  function reconectar() {
+    if (!playing || reconectando) return;
+    reconectando = true;
+    statusEl.textContent = "🔄 Reconectando...";
+
+    setTimeout(() => {
+      reconectando = false;
+      if (!playing) return;                     // você clicou em parar nesse meio tempo
+      audio.src = STREAM_URL + Date.now();      // nova conexão com o servidor
+      audio.play().catch(e => {
+        if (e.name === "NotAllowedError") {     // o navegador bloqueou o play automático
+          playing = false;
+          playPause.className  = "fa-solid fa-play play";
+          statusEl.textContent = "▶ Clique para ouvir";
+        } else {
+          reconectar();
+        }
+      });
+    }, 2000);
+  }
+
+  audio.addEventListener("error", reconectar);
+  audio.addEventListener("ended", reconectar);   // o servidor fechou a conexão
+
+  audio.addEventListener("playing", () => {
+    ultimoAvanco = Date.now();
+    statusEl.textContent = "▶ Ao vivo";
   });
+
+  // Vigia: se o tempo do áudio não avança por 10 s, reconecta
+  setInterval(() => {
+    if (!playing || reconectando) return;
+    if (audio.currentTime !== ultimoTempo) {
+      ultimoTempo  = audio.currentTime;
+      ultimoAvanco = Date.now();
+    } else if (Date.now() - ultimoAvanco > 10000) {
+      ultimoAvanco = Date.now();
+      reconectar();
+    }
+  }, 2000);
 
   /* ══════════════════════════════════════════
      RELÓGIO
@@ -708,7 +745,8 @@
       playing              = false;
       playPause.className  = "fa-solid fa-play play";
       statusEl.textContent = "▶ Clique para ouvir";
-      audio.src            = "";
+      audio.removeAttribute("src");
+      audio.load();
     });
 </script>
 
